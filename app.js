@@ -554,6 +554,8 @@ function viewIndex(){
   const sh=el('a','',`<div>العتبة الحسينية المقدسة<div class="muted">القناة الرسمية للعتبة</div></div><div class="cnt">${SHRINE.length}</div>`);
   sh.href='#/shrine'; list.appendChild(sh);
   app.appendChild(list);
+  const headP=app.querySelector('.page-head p');
+  if(headP) headP.textContent=`${TOTAL} مادة في ${list.children.length} قسم`;
   const rec=topReciters(60);
   if(rec.length){
     const s=el('section','section'); s.appendChild(sectionHead('الرواديد','#/cat/poems'));
