@@ -7,6 +7,10 @@
   var HERO_ID='ni-install-hero';
   var OFF_KEY='ni_install_hero_off';
 
+  /* علامة صغيرة للاختبار: هل المتصفح عرض برومبت التثبيت الأصلي؟ */
+  window.__niBip=false;
+  window.addEventListener('beforeinstallprompt',function(){ window.__niBip=true; });
+
   function isStandalone(){
     try{
       if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
@@ -20,6 +24,14 @@
   function dismissed(){
     try{ return localStorage.getItem(OFF_KEY)==='1'; }catch(e){ return false; }
   }
+  /* الزرار بتاع التطبيق نفسه (#btn-install) هو اللي بيعرف يفتح برومبت كروم
+     أو شيت التثبيت، فبنضغطه هو بدل ما نعيد المنطق هنا. */
+  function triggerInstall(){
+    var chip=document.getElementById('btn-install');
+    if(chip && !chip.classList.contains('hide')){ chip.click(); return true; }
+    return false;
+  }
+
   function onHome(){
     var h=location.hash||'#/home';
     return h==='#/home' || h==='#' || h==='';
@@ -66,8 +78,7 @@
 
     var btn=wrap.querySelector('#ni-hero-btn');
     btn.onclick=function(){
-      if(typeof window.doInstall==='function'){ window.doInstall(); }
-      else{ var d=wrap.querySelector('#ni-hero-how'); if(d) d.open=true; }
+      if(!triggerInstall()){ var d=wrap.querySelector('#ni-hero-how'); if(d) d.open=true; }
     };
     var x=wrap.querySelector('#ni-hero-x');
     x.onclick=function(){ try{ localStorage.setItem(OFF_KEY,'1'); }catch(e){} wrap.remove(); };
@@ -116,8 +127,7 @@
     /* لينك التثبيت المباشر ?install=1 */
     if(/[?&]install=1(&|$)/.test(location.search)){
       setTimeout(function(){
-        if(typeof window.doInstall==='function'){ window.doInstall(); }
-        else{ var d=document.getElementById('ni-hero-how'); if(d) d.open=true; }
+        if(!triggerInstall()){ var d=document.getElementById('ni-hero-how'); if(d) d.open=true; }
       },700);
       try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
     }
